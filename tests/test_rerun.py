@@ -289,3 +289,23 @@ def test_shared_seeds_would_break_the_stated_rate_and_separate_seeds_do_not():
     assert 0.06 <= false_holds(-0.3) <= 0.085  # shared seeds, scores moving apart: about 7%
     assert false_holds(0.6) <= 0.015  # shared seeds, scores moving together: far too cautious
     assert 0.04 <= false_holds(0.0) <= 0.06  # separate seeds: the stated 5%
+
+
+def test_two_batches_in_the_same_second_are_two_looks(planted, monkeypatch):
+    """Found by the first CI run on GitHub: batches were named to the second, so two quick
+    replicate runs shared a name and the second, unplanned look was not counted."""
+    from datetime import datetime as real_datetime
+
+    class Frozen(real_datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return real_datetime(2026, 12, 22, 3, 12, 47, 123456, tzinfo=tz)
+
+    monkeypatch.setattr(cli, "datetime", Frozen)
+    repo = planted.repo
+    assert cli.main(["replicate", "--repo", str(repo), *RUN, "--runs", "3"]) == 0
+    assert cli.main(["replicate", "--repo", str(repo), *RUN, "--runs", "3"]) == 1
+    batches = sorted({r.batch for r in load_runs(repo / ".didithold" / "runs.jsonl")})
+    assert batches == ["20261222T031247.123456Z-replicate", "20261222T031247.123456Z.2-replicate"]
+    c4 = json.loads((repo / ".didithold" / "report.json").read_text())["check4_winner"]
+    assert c4["looks"] == 2 and c4["verdict"] == "not valid"

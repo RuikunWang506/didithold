@@ -21,6 +21,10 @@ named `didithold` on the owner's account, public from the first push.
   inside an f-string expression, which Python allows only from 3.12. The test suite and my install checks ran on
   newer Pythons; the first CI run on GitHub, which tests 3.11, caught it. Fixed, tested on 3.11 and released as
   v0.1.1; the v0.1.0 release notes say it is broken on 3.11.
+- **The next CI run found a second bug.** Rerun batches were named to the second, so two `replicate` runs started
+  within one second shared a name, and the second, unplanned look was not counted: it could say `holds` where it
+  should say `not valid`. GitHub's machines are fast enough to hit it in the tests; mine were not. Batch names now
+  carry microseconds and are never reused; a test freezes the clock to check it. Released as v0.1.2.
 
 ## 17 Dec 2026
 

@@ -6,7 +6,7 @@ Drafts for the owner to edit and post. Nothing here has been posted. Short, fact
 ## Before posting, check
 
 - [ ] The numbers below still match `docs/demo/cpu_loop/README.md` and `docs/demo/published_log_audit.md`.
-- [ ] The repository is public, has a licence, and `uv tool install git+https://github.com/RuikunWang506/didithold@v0.1.1` works.
+- [ ] The repository is public, has a licence, and `uv tool install git+https://github.com/RuikunWang506/didithold@v0.1.2` works.
 - [ ] You are comfortable with the sentence about the published karpathy/autoresearch run. It is drawn only from
       that run's public log and git history, and it says one pair of runs cannot rule luck out either way.
 - [ ] `didithold selftest` passes on a clean machine.

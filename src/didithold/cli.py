@@ -170,6 +170,24 @@ def _planned_looks(out: Path) -> int | None:
     return int(json.loads(path.read_text())["planned"]) if path.exists() else None
 
 
+def _new_batch_name(out: Path, kind: str) -> str:
+    """A batch name that sorts by time and is never one already used.
+
+    Two batches started within the same second must not share a name: the count of looks at the
+    reruns depends on telling them apart.
+    """
+    taken = {r.batch for r in load_runs(out / "runs.jsonl")}
+    seal = final_mod.load_seal(out)
+    if seal:
+        taken |= {u.get("batch") for u in seal.get("uses", [])}
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+    name, n = f"{stamp}-{kind}", 1
+    while name in taken:
+        n += 1
+        name = f"{stamp}.{n}-{kind}"
+    return name
+
+
 def _replicate_batches(runs: list[RunRecord], base: str | None, winner: str | None) -> list[str]:
     """Names of the replicate batches for this baseline and winner, oldest first."""
     names = sorted({r.batch for r in runs if r.batch.endswith("-replicate") and r.role == "winner" and r.commit == winner})
@@ -331,7 +349,7 @@ def _rerun_command(args: argparse.Namespace, kind: str) -> int:
             return _fail(3, "refusing to run the loop's code without --yes")
         if input("Run them? [y/N] ").strip().lower() not in ("y", "yes"):
             return 3
-    batch = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + kind
+    batch = _new_batch_name(s["out"], kind)
     if seal is not None:
         final_mod.record_use(s["out"], seal, batch=batch, baseline=base, winner=winner, runs=s["runs"])
     used: set[int] = set()
