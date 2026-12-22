@@ -2,6 +2,26 @@
 
 One entry per working day. Newest first.
 
+## 21 Dec 2026
+
+**The owner decided:** publish on GitHub with an installer: the install script plus uv or pipx, a public repository
+named `didithold` on the owner's account, public from the first push.
+
+**Done**
+
+- `install.sh`, an Install section in the README, version numbers, authors and URLs.
+- https://github.com/RuikunWang506/didithold: created public; `public` pushed as its `main`; tags `v0.1.0` and `v0`;
+  a GitHub Release with the wheel and the source archive.
+- A local pre-push hook that refuses anything carrying `main`'s private history; a remote `github` that pushes only
+  `public`.
+
+**Went wrong**
+
+- **v0.1.0 does not start on Python 3.11**, which it claims to support. One line in `didithold init` used a backslash
+  inside an f-string expression, which Python allows only from 3.12. The test suite and my install checks ran on
+  newer Pythons; the first CI run on GitHub, which tests 3.11, caught it. Fixed, tested on 3.11 and released as
+  v0.1.1; the v0.1.0 release notes say it is broken on 3.11.
+
 ## 17 Dec 2026
 
 **The owner asked:** whether the project is ready for GitHub; then for two of the fixes listed in the answer.

@@ -1,6 +1,6 @@
 [project]
 name = "didithold"
-version = "0.1.0"
+version = "0.1.1"
 description = "A referee for autoresearch-style agent loops: how much of the claimed gain comes back when you look again?"
 readme = "README.md"
 requires-python = ">=3.11"

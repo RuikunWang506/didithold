@@ -70,17 +70,17 @@ didithold is a command-line tool for Python 3.11 or later. It installs with [uv]
 [pipx](https://pipx.pypa.io/):
 
 ```bash
-uv tool install git+https://github.com/RuikunWang506/didithold@v0.1.0
+uv tool install git+https://github.com/RuikunWang506/didithold@v0.1.1
 ```
 
 ```bash
-pipx install git+https://github.com/RuikunWang506/didithold@v0.1.0
+pipx install git+https://github.com/RuikunWang506/didithold@v0.1.1
 ```
 
 Or with the install script, which runs one of those two commands for you. Read it before you run it; it is short:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/RuikunWang506/didithold/v0.1.0/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/RuikunWang506/didithold/v0.1.1/install.sh -o install.sh
 ```
 
 ```bash
@@ -170,7 +170,7 @@ might fear (Bertran, Roth and Wu, arXiv 2606.11045).
 
 ## Status and licence
 
-Version 0.1.0, an early release. The statistics are tested against known answers and were checked by an independent
+Version 0.1.1, an early release. The statistics are tested against known answers and were checked by an independent
 review (`docs/REVIEW.md`); the tool has been run end to end on one small loop and on one published log. It has not
 yet been run on a loop driven by a language model. Reports of wrong numbers are the most useful issues.
 

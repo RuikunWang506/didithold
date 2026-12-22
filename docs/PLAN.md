@@ -13,7 +13,7 @@ working title, `agent-referee`. Last updated 1 Dec 2026.
 | 2. Core (v0.1) | **built**; what is still open is listed below |
 | 3. A real demo | **two free demos done**, the second through all five checks: `docs/demo/` |
 | 4. Trading mode | parked by the owner |
-| 5. Make it spread | **drafted**, nothing published: README, report-card picture, GitHub Action, packaging, contributing guide, issue templates, launch note |
+| 5. Make it spread | **published on GitHub** on 21 Dec 2026 (public repository, release, install script); the launch note is not posted |
 | 6. Use on the owner's own work | not started; the owner's call |
 
 ### What is built
@@ -79,17 +79,18 @@ around it wrong. Its numbers come from `docs/checks/review_probes.py`.
 1. **Review of the two demo results** (`docs/demo/`) and of the README's lead. The draft leads with the CPU loop
    (our own run, fully reproducible) and gives the published autoresearch run as a second example.
 2. **Before anything is published:**
-   - **Publish the branch `public`, not `main`.** `main`'s history names the three private files: they were listed
-     in `.gitignore` from the first commit until 1 Dec 2026 (names only, never their contents). `public` holds one
-     commit with the same files as `main` and no history, made on 17 Dec 2026; `main` was left as it was. Push only
-     that branch, to a new repository, for example `git push <remote> public:main`. After any further commit on
-     `main`, rebuild `public` from it first:
-     `git branch -f public "$(git commit-tree "$(git rev-parse 'main^{tree}')" -m 'didithold 0.1.0')"`.
-   - Authors and project URLs in `pyproject.toml` are left empty. The licence file is the standard Apache-2.0 text,
-     with no copyright holder's name filled in.
+   - **Publish only the branch `public`, never `main`.** `main`'s history names the three private files (they were in
+     `.gitignore` until 1 Dec 2026; names only, never their contents). `public` started on 17 Dec 2026 as one commit
+     with the same files as `main` and no history, and it is what https://github.com/RuikunWang506/didithold holds.
+     The remote is called `github` and pushes only `public` to its `main`. A local pre-push hook refuses anything
+     that carries `main`'s history. To publish later work, commit it on `main`, then add one commit on top of
+     `public` with `main`'s files:
+     `git branch -f public "$(git commit-tree "$(git rev-parse 'main^{tree}')" -p public -m 'Summary of the change')"`,
+     then `git push github`. Tags must point at commits of `public`.
+   - The licence file is the standard Apache-2.0 text, with no copyright holder's name filled in.
    - The wording about the published karpathy/autoresearch run in the README and the launch note.
-   - The GitHub Action has been checked for syntax and its script run locally. It has not run on GitHub.
-3. **Publishing, posting, registering the name, and the public repository's name.** Not done; yours to do.
+3. **Posting the launch note and registering the name on PyPI.** Not done; yours to do. The GitHub repository is
+   public (21 Dec 2026, the owner's decision).
 4. **Wording.** Whether public text may say anything about where the design's failure modes came from. Nothing in
    this repository does so far.
 5. **A GPU decision, later.** Rerunning a real autoresearch run needs about twenty five-minute GPU runs. Not spent.

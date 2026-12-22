@@ -428,6 +428,12 @@ def cmd_init(args: argparse.Namespace) -> int:
     except ValueError:
         log_shown = s["log"]
     karpathy = s["adapter"] == "karpathy"
+    # Built outside the f-string below: Python 3.11 allows no backslash inside an f-string expression.
+    seed_pattern_line = (
+        "pattern = 'manual_seed\\((\\d+)\\)'"
+        if karpathy
+        else "# for how = \"patch\": file = \"train.py\" and pattern = 'SEED = (\\d+)'"
+    )
     text = f"""# didithold protocol. Commit this file before the loop starts: check 2 then reports the run as pre-registered.
 
 [loop]
@@ -447,7 +453,7 @@ timeout_seconds = 900
 # how to change the random seed for a rerun: env | arg | patch | none
 how = "{'patch' if karpathy else 'env'}"
 {'file = "train.py"' if karpathy else 'name = "DIDITHOLD_SEED"'}
-{"pattern = 'manual_seed\\((\\d+)\\)'" if karpathy else "# for how = \"patch\": file = \"train.py\" and pattern = 'SEED = (\\d+)'"}
+{seed_pattern_line}
 
 [frozen]
 # files that define the test and must not change during the run
