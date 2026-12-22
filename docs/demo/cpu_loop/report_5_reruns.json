@@ -1,0 +1,125 @@
+{
+  "tool": "didithold",
+  "version": "0.1.0.dev0",
+  "title": "CPU demo loop (digits, 100 tries)",
+  "alpha": 0.05,
+  "claim": {
+    "metric": "val_loss",
+    "direction": "lower",
+    "baseline_score": 0.15566,
+    "winner_score": 0.063262,
+    "winner_commit": "dd4e1fe",
+    "claimed_gain": 0.092398,
+    "tries": 100,
+    "tries_counted": 100,
+    "tries_stated_by_user": null
+  },
+  "check1_ledger": {
+    "metric": "val_loss",
+    "direction": "lower",
+    "rows": 101,
+    "scored_tries": 100,
+    "kept": 16,
+    "discarded": 84,
+    "crashed": 0,
+    "baseline_score": 0.15566,
+    "winner_score": 0.063262,
+    "winner_commit": "dd4e1fe",
+    "winner_row": 97,
+    "claimed_gain": 0.092398,
+    "tries_since_last_keep": 3,
+    "git_checked": true,
+    "verdict": "holds",
+    "notes": [],
+    "contradictions": []
+  },
+  "check2_rules": {
+    "verdict": "not checked",
+    "words": "Not built yet in this version."
+  },
+  "check5_final": {
+    "verdict": "not checked",
+    "words": "Not built yet in this version."
+  },
+  "limits": [
+    "It counts only recorded tries. Tries the loop did not log make the luck larger than shown.",
+    "5 reruns give a rough noise value: the true noise is between 0.004473 and 0.02145 with 95% confidence.",
+    "The reruns use the same validation data the loop used. They measure luck in the random seed, not luck in the choice of validation items; that needs a final test on unseen data.",
+    "The number of reruns was fixed before looking. Rerunning until the verdict changes is a search of its own."
+  ],
+  "check3_noise": {
+    "verdict": "holds",
+    "noise": {
+      "n_runs": 5,
+      "mean": -0.1627742,
+      "sd": 0.0074653749537447805,
+      "dof": 4,
+      "sd_low": 0.004472753530850502,
+      "sd_high": 0.02145217025883973,
+      "see_step": 0.01736576341216029,
+      "find_step": 0.026251292790215354,
+      "confidence": 0.95,
+      "alpha": 0.05,
+      "power": 0.8
+    },
+    "baseline_rerun_scores": [
+      0.163019,
+      0.168761,
+      0.156953,
+      0.171317,
+      0.153821
+    ],
+    "seed_method": "patch",
+    "kept_steps": 16,
+    "kept_steps_inside_noise": 15,
+    "discarded": 84,
+    "discarded_inside_noise": 43,
+    "runs_needed_to_confirm_claim": 2,
+    "words": "One run moves by about 0.007465 (5 reruns of the baseline; the true value is between 0.004473 and 0.02145 with 95% confidence). A single keep-or-discard comparison can see a step of 0.01737 or more. 15 of 16 kept steps were smaller, and 43 of 84 discarded tries lost by less than that."
+  },
+  "check4_winner": {
+    "verdict": "holds",
+    "tries": 100,
+    "break_even_noise": 0.03679511985296792,
+    "expected_luck": 0.018746663082834656,
+    "luck_p_value": 0.0066350546006333656,
+    "cautious_lower_figure": 0.07365133691716534,
+    "replicated": {
+      "gain": 0.0860148,
+      "se": 0.0038200793839919056,
+      "dof": 6.257849277715607,
+      "low": 0.07675997514670892,
+      "high": 0.09526962485329109,
+      "lower_bound": 0.07864611613206224,
+      "p_value": 1.5811525828815197e-07,
+      "n_winner": 5,
+      "n_baseline": 5,
+      "sd_winner": 0.004151290076590649,
+      "sd_baseline": 0.0074653749537447805,
+      "confidence": 0.95,
+      "alpha": 0.05
+    },
+    "share_held": 0.9309162535985628,
+    "share_low": 0.830753643441513,
+    "share_high": 1.0310788637556125,
+    "share_lower_bound": 0.8511668665129358,
+    "seed_luck": 0.006383199999999992,
+    "smallest_confirmable_gain": 0.010416759167322927,
+    "winner_rerun_scores": [
+      0.076151,
+      0.08304,
+      0.071414,
+      0.076101,
+      0.077091
+    ],
+    "baseline_rerun_scores": [
+      0.163019,
+      0.168761,
+      0.156953,
+      0.171317,
+      0.153821
+    ],
+    "words": "0.08601 of the claimed 0.0924 (93%) came back when the winner and the baseline were each run again (5 and 5 runs, fresh seeds). At least 0.07865 (85%) with 95% confidence. 95% interval: 0.07676 to 0.09527. Luck alone over 100 tries would give about 0.01875 under normal noise; the claimed 0.0924 is larger (p = 0.007). This figure assumes normal noise and is not a verdict."
+  },
+  "headline": "0.08601 of the claimed 0.0924 (93%) came back when the winner and the baseline were each run again (5 and 5 runs, fresh seeds). At least 0.07865 (85%) with 95% confidence. 95% interval: 0.07676 to 0.09527."
+}

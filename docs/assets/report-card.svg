@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="592" viewBox="0 0 820 592" role="img" aria-label="didithold report card">
+<rect x="0.5" y="0.5" width="819" height="591" rx="10" fill="#ffffff" stroke="#cbd2d9"/>
+<text x="28" y="40" font-size="13" fill="#52606d" font-weight="600" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">didithold report card</text>
+<text x="28" y="70" font-size="20" fill="#1f2933" font-weight="600" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">A 100-try loop on a small digits classifier</text>
+<text x="28" y="100" font-size="14" fill="#1f2933" font-weight="400" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Claimed: val_loss 0.1557 to 0.06326, a gain of 0.0924, after at least 100 scored tries.</text>
+<text x="28" y="128" font-size="13" fill="#52606d" font-weight="600" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Where the claimed gain went</text>
+<rect x="28.0" y="140" width="65.9" height="22" fill="#9aa5b1"/>
+<rect x="93.9" y="140" width="192.2" height="22" fill="#627d98"/>
+<rect x="286.1" y="140" width="505.9" height="22" fill="#243b53"/>
+<rect x="28" y="174" width="11" height="11" fill="#9aa5b1"/>
+<text x="46" y="184" font-size="13" fill="#1f2933" font-weight="400" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">seed luck: 0.007971 (9% of the claim)</text>
+<rect x="28" y="196" width="11" height="11" fill="#627d98"/>
+<text x="46" y="206" font-size="13" fill="#1f2933" font-weight="400" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">difference between the two sets: 0.02325 (25% of the claim)</text>
+<rect x="28" y="218" width="11" height="11" fill="#243b53"/>
+<text x="46" y="228" font-size="13" fill="#1f2933" font-weight="400" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">there on unseen data: 0.06118 (66% of the claim)</text>
+<line x1="28" y1="252" x2="792" y2="252" stroke="#cbd2d9"/>
+<rect x="28" y="262" width="764" height="52" rx="6" fill="#f5f7fa"/>
+<text x="40" y="283" font-size="14" fill="#1f2933" font-weight="600" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">1. Every try counted</text>
+<rect x="660" y="267" width="120" height="22" rx="11" fill="#ffffff" stroke="#52606d"/>
+<text x="720" y="283" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">holds</text>
+<text x="40" y="303" font-size="12" fill="#52606d" font-weight="400" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">100 scored tries, 16 kept, 0 crashed; a lower bound</text>
+<rect x="28" y="320" width="764" height="52" rx="6" fill="#ffffff"/>
+<text x="40" y="341" font-size="14" fill="#1f2933" font-weight="600" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">2. Rules before results</text>
+<rect x="660" y="325" width="120" height="22" rx="11" fill="#ffffff" stroke="#52606d"/>
+<text x="720" y="341" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">holds</text>
+<text x="40" y="361" font-size="12" fill="#52606d" font-weight="400" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">prepare.py unchanged over 16 commits</text>
+<rect x="28" y="378" width="764" height="52" rx="6" fill="#f5f7fa"/>
+<text x="40" y="399" font-size="14" fill="#1f2933" font-weight="600" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">3. Can the test tell</text>
+<rect x="660" y="383" width="120" height="22" rx="11" fill="#ffffff" stroke="#52606d"/>
+<text x="720" y="399" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">could not tell</text>
+<text x="40" y="419" font-size="12" fill="#52606d" font-weight="400" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">one run moves by about 0.007293; 15 of 16 kept steps, 71% of the claim, were too small for one comparison to see</text>
+<rect x="28" y="436" width="764" height="52" rx="6" fill="#ffffff"/>
+<text x="40" y="457" font-size="14" fill="#1f2933" font-weight="600" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">4. Winner, run again</text>
+<rect x="660" y="441" width="120" height="22" rx="11" fill="#ffffff" stroke="#52606d"/>
+<text x="720" y="457" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">holds</text>
+<text x="40" y="477" font-size="12" fill="#52606d" font-weight="400" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">91% of the claim came back on 10 reruns (interval 81% to 102%)</text>
+<rect x="28" y="494" width="764" height="52" rx="6" fill="#f5f7fa"/>
+<text x="40" y="515" font-size="14" fill="#1f2933" font-weight="600" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">5. Final test, used once</text>
+<rect x="660" y="499" width="120" height="22" rx="11" fill="#ffffff" stroke="#52606d"/>
+<text x="720" y="515" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">holds</text>
+<text x="40" y="535" font-size="12" fill="#52606d" font-weight="400" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">gain is 52% of the baseline on unseen data, 51% on the validation set; used 1 time</text>
+<text x="28" y="576" font-size="11" fill="#52606d" font-weight="400" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">The words carry the result; every outcome uses the same colours. Limits are in the full report.</text>
+</svg>

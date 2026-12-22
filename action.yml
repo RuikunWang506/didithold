@@ -1,0 +1,83 @@
+name: didithold audit
+description: >
+  Count the tries of an autoresearch-style loop and check its record. Reads the loop's log and git
+  history. Runs none of the loop's code and needs no secrets.
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  path:
+    description: Folder of the loop's repository, relative to the workspace.
+    default: "."
+  log:
+    description: The loop's log file, relative to that folder. Default is detected (results.tsv).
+    default: ""
+  metric:
+    description: Name of the score column, if not the adapter's default.
+    default: ""
+  direction:
+    description: "Which way is better: lower or higher. Needed for a generic log."
+    default: ""
+  frozen:
+    description: Files that define the test and must not change during the run, separated by spaces.
+    default: ""
+  strict:
+    description: Fail the job on "could not tell" as well as on "does not hold".
+    default: "false"
+  python-version:
+    description: Python used to run didithold.
+    default: "3.12"
+outputs:
+  exit-code:
+    description: "didithold's exit code: 0 no check does not hold, 1 a check does not hold, 2 could not start."
+    value: ${{ steps.audit.outputs.exit-code }}
+  report:
+    description: Path of the folder that holds report.md, report.json, report-card.svg and badge.json.
+    value: ${{ steps.audit.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install didithold
+      shell: bash
+      run: python -m pip install --quiet "${{ github.action_path }}"
+    - name: Audit
+      id: audit
+      shell: bash
+      # Inputs are passed through the environment, never pasted into the script.
+      env:
+        DH_PATH: ${{ inputs.path }}
+        DH_LOG: ${{ inputs.log }}
+        DH_METRIC: ${{ inputs.metric }}
+        DH_DIRECTION: ${{ inputs.direction }}
+        DH_FROZEN: ${{ inputs.frozen }}
+        DH_STRICT: ${{ inputs.strict }}
+      run: |
+        out="$RUNNER_TEMP/didithold"
+        mkdir -p "$out"
+        # rerun results made elsewhere and committed under .didithold/ are included in the report
+        if [ -d "$DH_PATH/.didithold" ]; then cp -R "$DH_PATH/.didithold/." "$out/"; fi
+        rm -f "$out/report.md"  # never show an old report if the audit cannot start
+        args=(audit --repo "$DH_PATH" --out "$out")
+        if [ -n "$DH_LOG" ]; then args+=(--log "$DH_LOG"); fi
+        if [ -n "$DH_METRIC" ]; then args+=(--metric "$DH_METRIC"); fi
+        if [ -n "$DH_DIRECTION" ]; then args+=(--direction "$DH_DIRECTION"); fi
+        for f in $DH_FROZEN; do args+=(--frozen "$f"); done
+        if [ "$DH_STRICT" = "true" ]; then args+=(--strict); fi
+        set +e
+        didithold "${args[@]}" > /dev/null
+        code=$?
+        set -e
+        if [ -f "$out/report.md" ]; then cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"; fi
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        echo "report=$out" >> "$GITHUB_OUTPUT"
+        exit "$code"
+    - name: Keep the report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: didithold-report
+        path: ${{ runner.temp }}/didithold
+        if-no-files-found: ignore

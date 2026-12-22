@@ -1,0 +1,10 @@
+{"batch": "20261201T201959Z-replicate", "role": "baseline", "commit": "16e92695b89f80be4a48114d05a959d65d8130dc", "seed": 1001, "score": 0.163019, "seconds": 2.438, "returncode": 0, "error": ""}
+{"batch": "20261201T201959Z-replicate", "role": "winner", "commit": "dd4e1fe8435db7bb684627e306d7394d2a7c424e", "seed": 1001, "score": 0.076151, "seconds": 2.603, "returncode": 0, "error": ""}
+{"batch": "20261201T201959Z-replicate", "role": "baseline", "commit": "16e92695b89f80be4a48114d05a959d65d8130dc", "seed": 1002, "score": 0.168761, "seconds": 2.095, "returncode": 0, "error": ""}
+{"batch": "20261201T201959Z-replicate", "role": "winner", "commit": "dd4e1fe8435db7bb684627e306d7394d2a7c424e", "seed": 1002, "score": 0.08304, "seconds": 2.328, "returncode": 0, "error": ""}
+{"batch": "20261201T201959Z-replicate", "role": "baseline", "commit": "16e92695b89f80be4a48114d05a959d65d8130dc", "seed": 1003, "score": 0.156953, "seconds": 1.988, "returncode": 0, "error": ""}
+{"batch": "20261201T201959Z-replicate", "role": "winner", "commit": "dd4e1fe8435db7bb684627e306d7394d2a7c424e", "seed": 1003, "score": 0.071414, "seconds": 2.203, "returncode": 0, "error": ""}
+{"batch": "20261201T201959Z-replicate", "role": "baseline", "commit": "16e92695b89f80be4a48114d05a959d65d8130dc", "seed": 1004, "score": 0.171317, "seconds": 2.012, "returncode": 0, "error": ""}
+{"batch": "20261201T201959Z-replicate", "role": "winner", "commit": "dd4e1fe8435db7bb684627e306d7394d2a7c424e", "seed": 1004, "score": 0.076101, "seconds": 2.588, "returncode": 0, "error": ""}
+{"batch": "20261201T201959Z-replicate", "role": "baseline", "commit": "16e92695b89f80be4a48114d05a959d65d8130dc", "seed": 1005, "score": 0.153821, "seconds": 2.126, "returncode": 0, "error": ""}
+{"batch": "20261201T201959Z-replicate", "role": "winner", "commit": "dd4e1fe8435db7bb684627e306d7394d2a7c424e", "seed": 1005, "score": 0.077091, "seconds": 2.377, "returncode": 0, "error": ""}

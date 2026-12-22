@@ -1,0 +1,20 @@
+{
+  "description": "the 397 digits images that prepare.py holds back as the split named final",
+  "data_file": null,
+  "sha256": null,
+  "tokens": [
+    "load_split(\"final\")",
+    "\"final\""
+  ],
+  "sealed_at": "2026-12-01T22:10:07Z",
+  "sealed_after_run": true,
+  "uses": [
+    {
+      "at": "2026-12-01T22:10:12Z",
+      "batch": "20261201T221012Z-final",
+      "baseline": "16e92695b89f80be4a48114d05a959d65d8130dc",
+      "winner": "dd4e1fe8435db7bb684627e306d7394d2a7c424e",
+      "runs_per_variant": 10
+    }
+  ]
+}

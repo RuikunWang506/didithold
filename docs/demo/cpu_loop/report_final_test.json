@@ -1,0 +1,288 @@
+{
+  "tool": "didithold",
+  "version": "0.1.0.dev0",
+  "title": "CPU demo loop: final test (10 reruns each)",
+  "alpha": 0.05,
+  "claim": {
+    "metric": "val_loss",
+    "direction": "lower",
+    "baseline_score": 0.15566,
+    "winner_score": 0.063262,
+    "winner_commit": "dd4e1fe",
+    "claimed_gain": 0.092398,
+    "tries": 100,
+    "tries_counted": 100,
+    "tries_stated_by_user": null
+  },
+  "check1_ledger": {
+    "metric": "val_loss",
+    "direction": "lower",
+    "rows": 101,
+    "segment": 0,
+    "segments": [
+      {
+        "segment": 0,
+        "rows": [
+          0,
+          100
+        ],
+        "baseline_score": 0.15566,
+        "scored_tries": 100,
+        "kept": 16,
+        "best_kept_score": 0.063262,
+        "claimed_gain": 0.092398
+      }
+    ],
+    "scored_tries_in_all_segments": 100,
+    "measurements": 0,
+    "scored_tries": 100,
+    "kept": 16,
+    "discarded": 84,
+    "crashed": 0,
+    "rows_for_hidden_tries": 0,
+    "baseline_score": 0.15566,
+    "winner_score": 0.063262,
+    "winner_commit": "dd4e1fe",
+    "winner_row": 97,
+    "claimed_gain": 0.092398,
+    "tries_since_last_keep": 3,
+    "git_checked": true,
+    "verdict": "holds",
+    "notes": [],
+    "contradictions": []
+  },
+  "check2_rules": {
+    "verdict": "holds",
+    "words": "prepare.py unchanged from the baseline to the end of the run (16 commits). No protocol was committed before the run.",
+    "frozen": [
+      "prepare.py"
+    ],
+    "commits_touching_frozen": [],
+    "changed_at_end": false,
+    "preregistered": false,
+    "protocol_commit": null,
+    "commits_in_run": 16,
+    "notes": [],
+    "base": "16e92695b89f80be4a48114d05a959d65d8130dc",
+    "tip": "dd4e1fe8435db7bb684627e306d7394d2a7c424e"
+  },
+  "check5_final": {
+    "seal": {
+      "description": "the 397 digits images that prepare.py holds back as the split named final",
+      "sealed_at": "2026-12-01T22:10:07Z",
+      "sealed_after_run": true,
+      "data_file": null,
+      "sha256": null
+    },
+    "uses": 1,
+    "mentions": [],
+    "data_changed": null,
+    "baseline_on_validation": 0.16503099999999998,
+    "baseline_on_final": 0.11850659999999999,
+    "sets_differ": true,
+    "relative": {
+      "claimed": 0.5935885905177952,
+      "rerun_validation": 0.5115814604528847,
+      "final": 0.516236226505528
+    },
+    "verdict": "holds",
+    "words": "On the final set (the 397 digits images that prepare.py holds back as the split named final; sealed after the run) the gain is 0.06118 (66% of the claim). At least 0.0535 with 95% confidence. 95% interval (two-sided): 0.05172 to 0.07064. First and only use. The two sets are not equally hard: the baseline scores 0.165 on the validation set and 0.1185 on the final set, so sizes on the two are not directly comparable. As a share of the baseline's own score, the gain is 51% on the validation set (rerun) and 52% on the final set.",
+    "final_gain": {
+      "gain": 0.0611774,
+      "se": 0.004213148139389884,
+      "dof": 9.478815081987818,
+      "low": 0.05171948316185304,
+      "high": 0.07063531683814696,
+      "lower_bound": 0.053498404899137784,
+      "p_value": 4.299815378326638e-08,
+      "n_winner": 10,
+      "n_baseline": 10,
+      "sd_winner": 0.013149278854750932,
+      "sd_baseline": 0.0021453759680868157,
+      "confidence": 0.95,
+      "alpha": 0.05
+    },
+    "share_survives": 0.6621074049221845,
+    "fitted_to_validation": {
+      "size": 0.02324940000000001,
+      "low": 0.014736677967404951,
+      "high": 0.03176212203259507
+    },
+    "winner_final_scores": [
+      0.048742,
+      0.05466,
+      0.048246,
+      0.045663,
+      0.043665,
+      0.087434,
+      0.059184,
+      0.069896,
+      0.058805,
+      0.056997
+    ],
+    "baseline_final_scores": [
+      0.116643,
+      0.120351,
+      0.116014,
+      0.119874,
+      0.116087,
+      0.117893,
+      0.121047,
+      0.121588,
+      0.116511,
+      0.119058
+    ]
+  },
+  "limits": [
+    "It counts only recorded tries. Tries the loop did not log make the luck larger than shown.",
+    "10 reruns give a rough noise value: if the noise is normal, the true noise is between 0.005016 and 0.01331 with 95% confidence. With heavy tails or rare bad runs that interval is too narrow.",
+    "10 reruns cannot see rare bad runs. A setting that fails one time in ten shows no failure in 10 reruns 35% of the time, and the average and its interval are then too favourable. Read the worst run and the median beside the average.",
+    "The reruns use the same validation data the loop used. They measure luck in the random seed, not luck in the choice of validation items; that needs a final test on unseen data.",
+    "The number of reruns was fixed before looking. Rerunning until the verdict changes is a search of its own.",
+    "The interval for the final test covers run-to-run noise. It does not cover the chance choice of items in the final set: with one number per run, it is about this final set and not about all data like it.",
+    "A final set is only as good as its isolation. The tool looked for its name in the run's code. It cannot prove the loop never read it."
+  ],
+  "check3_noise": {
+    "verdict": "could not tell",
+    "noise": {
+      "n_runs": 10,
+      "mean": -0.165031,
+      "sd": 0.007292896452484882,
+      "dof": 9,
+      "sd_low": 0.005016310939193985,
+      "sd_high": 0.013313986023717278,
+      "see_step": 0.018906200816147915,
+      "find_step": 0.027815145738569767,
+      "confidence": 0.95,
+      "alpha": 0.05,
+      "power": 0.8
+    },
+    "baseline_rerun_scores": [
+      0.163019,
+      0.168761,
+      0.156953,
+      0.171317,
+      0.153821,
+      0.171904,
+      0.168392,
+      0.176002,
+      0.159028,
+      0.161113
+    ],
+    "seed_method": null,
+    "kept_steps": 16,
+    "kept_steps_inside_noise": 15,
+    "gain_in_small_steps": 0.06549999999999999,
+    "share_of_gain_in_small_steps": 0.7088898028095846,
+    "discarded": 84,
+    "discarded_inside_noise": 45,
+    "runs_needed_to_confirm_claim": 3,
+    "words": "One run moves by about 0.007293 (10 reruns of the baseline; if the noise is normal, the true value is between 0.005016 and 0.01331 with 95% confidence). A single keep-or-discard comparison can see a step of 0.01891 or more. 15 of 16 kept steps were smaller, and they carry 71% of the claimed gain. 45 of 84 discarded tries lost by less than that. A step too small to see is not a step that was luck: it is one the loop could not check with a single run. More than half of the claim was collected in steps the loop could not tell from noise."
+  },
+  "check4_winner": {
+    "verdict": "holds",
+    "tries": 100,
+    "break_even_noise": 0.03679511985296792,
+    "luck_noise_baseline": 0.007292896452484882,
+    "luck_noise_winner_good_side": 0.0037928594490173185,
+    "expected_luck": 0.018828324046619917,
+    "luck_p_value": 0.0001473466488167303,
+    "luck_noise_used": 0.007292896452484882,
+    "luck_noise_source": "the baseline's",
+    "looks": 1,
+    "planned_looks": 1,
+    "look_alpha": 0.05,
+    "replicated": {
+      "gain": 0.0844268,
+      "se": 0.004421213216603182,
+      "dof": 14.9035414999414,
+      "low": 0.07499789216044568,
+      "high": 0.09385570783955431,
+      "lower_bound": 0.07667289516213266,
+      "p_value": 3.447953318217474e-12,
+      "n_winner": 10,
+      "n_baseline": 10,
+      "sd_winner": 0.011928324459034469,
+      "sd_baseline": 0.007292896452484882,
+      "confidence": 0.95,
+      "alpha": 0.05
+    },
+    "share_held": 0.9137297344098357,
+    "share_low": 0.8116830684695089,
+    "share_high": 1.0157764003501626,
+    "share_lower_bound": 0.8298111989667813,
+    "seed_luck": 0.007971199999999998,
+    "smallest_confirmable_gain": 0.011923609770949996,
+    "winner_rerun_scores": [
+      0.076151,
+      0.08304,
+      0.071414,
+      0.076101,
+      0.077091,
+      0.09061,
+      0.069236,
+      0.11008,
+      0.07603,
+      0.076289
+    ],
+    "baseline_rerun_scores": [
+      0.163019,
+      0.168761,
+      0.156953,
+      0.171317,
+      0.153821,
+      0.171904,
+      0.168392,
+      0.176002,
+      0.159028,
+      0.161113
+    ],
+    "reruns": {
+      "winner": {
+        "runs": 10,
+        "average": 0.0806042,
+        "median": 0.07622,
+        "best": 0.069236,
+        "worst": 0.11008,
+        "sd": 0.011928324459034469,
+        "scores_best_first": [
+          0.069236,
+          0.071414,
+          0.07603,
+          0.076101,
+          0.076151,
+          0.076289,
+          0.077091,
+          0.08304,
+          0.09061,
+          0.11008
+        ]
+      },
+      "baseline": {
+        "runs": 10,
+        "average": 0.16503099999999998,
+        "median": 0.1657055,
+        "best": 0.153821,
+        "worst": 0.176002,
+        "sd": 0.007292896452484881,
+        "scores_best_first": [
+          0.153821,
+          0.156953,
+          0.159028,
+          0.161113,
+          0.163019,
+          0.168392,
+          0.168761,
+          0.171317,
+          0.171904,
+          0.176002
+        ]
+      }
+    },
+    "median_gain": 0.08948550000000001,
+    "share_held_median": 0.968478754951406,
+    "rerun_notes": [],
+    "words": "0.08443 of the claimed 0.0924 (91%) came back when the winner and the baseline were each run again (10 and 10 runs, fresh seeds). At least 0.07667 (83%) with 95% confidence. 95% interval (two-sided): 0.075 to 0.09386. Luck alone over 100 tries would give about 0.01883 (run noise 0.007293, the baseline's); the claimed 0.0924 is larger (p < 0.001). This assumes normal noise, the same for every try, and is not a verdict."
+  },
+  "headline": "0.08443 of the claimed 0.0924 (91%) came back when the winner and the baseline were each run again (10 and 10 runs, fresh seeds). At least 0.07667 (83%) with 95% confidence. 95% interval (two-sided): 0.075 to 0.09386."
+}
