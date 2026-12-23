@@ -119,6 +119,22 @@ def _rows(path: Path) -> list[dict[str, str]]:
     return rows
 
 
+def read_header(path: Path) -> tuple[list[str], list[str]]:
+    """The columns of a log, and those among them whose first filled value is a number."""
+    rows = _rows(path)
+    header = list(rows[0])
+
+    def is_number(name: str) -> bool:
+        value = next((r[name] for r in rows if r.get(name)), "")
+        try:
+            float(value)
+        except ValueError:
+            return False
+        return True
+
+    return header, [h for h in header if is_number(h)]
+
+
 def read_log(path: Path, columns: Columns, *, zero_is_crash: bool = False) -> list[Try]:
     """Turn a log file into tries, in file order."""
     rows = _rows(path)

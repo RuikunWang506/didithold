@@ -53,8 +53,9 @@ def test_init_writes_a_protocol_that_parses_and_is_not_overwritten(tmp_path):
     assert cfg["loop"] == {"adapter": "karpathy", "log": "results.tsv"}
     assert cfg["metric"] == {"name": "val_bpb", "direction": "lower"}
     assert cfg["frozen"]["paths"] == ["prepare.py"] and cfg["budget"]["tries"] == 50 and cfg["stats"]["runs"] == 10
-    assert cfg["run"]["seed"] == {"how": "patch", "file": "train.py", "pattern": r"manual_seed\((\d+)\)"}
-    assert cfg["run"]["score_pattern"] == r"^val_bpb:\s*([0-9.]+)"
+    # the seed is found in the code of both the baseline and the winner; the score by the metric's name
+    assert cfg["run"]["seed"]["how"] == "patch" and cfg["run"]["seed"]["file"] == "train.py"
+    assert cfg["run"]["score_name"] == "val_bpb" and cfg["run"]["command"] == "python train.py"
     assert cli.main(["init", "--repo", str(loop.repo)]) == 3
     assert cli.main(["audit", "--repo", str(loop.repo)]) == 0  # the written file is read back without error
 

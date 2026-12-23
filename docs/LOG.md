@@ -2,6 +2,29 @@
 
 One entry per working day. Newest first.
 
+## 23 Dec 2026
+
+**The owner asked:** whether the published version is usable and easy to understand; then for all five improvements
+that came out of trying it as a new user, released as v0.2.0.
+
+**Found by trying v0.1.2 as a stranger**
+
+- The score pattern in the README read `5.0e-05` as 5.0, with no warning. The report said 3,747,333% came back.
+- A mistyped command failed 20 times before anything was said. Those failures also counted as the one planned look, so
+  the corrected run would have been `not valid`.
+- Setting up a loop other than karpathy/autoresearch needed a regular expression and a seed method, and the help
+  listed over 20 options at once.
+- The report opened with dense sentences and did not say what to do next.
+
+**Done**
+
+- Scores are read whole. One trial run comes first and stops on a failure or an impossible score.
+- `didithold init` asks its questions, finds the seed in the code, and can find the score's name by matching the
+  output with the log.
+- The report opens with the answer, how sure it is, and the next command. The terminal shows a short version.
+- The README is about a third of its former length; the rest is in `docs/guide.md`.
+- The tests run in about 80 seconds, down from over six minutes: one integral is now cached, and they run in parallel.
+
 ## 21 Dec 2026
 
 **The owner decided:** publish on GitHub with an installer: the install script plus uv or pipx, a public repository

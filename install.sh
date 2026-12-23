@@ -5,16 +5,16 @@
 # pipx) to install didithold from its GitHub repository at a fixed version tag. It needs no
 # sudo, downloads no other installer, and changes nothing else on your machine.
 #
-#   curl -fsSL https://raw.githubusercontent.com/RuikunWang506/didithold/v0.1.2/install.sh -o install.sh
+#   curl -fsSL https://raw.githubusercontent.com/RuikunWang506/didithold/v0.2.0/install.sh -o install.sh
 #   sh install.sh
 #
 # Settings, all optional:
-#   DIDITHOLD_VERSION  the tag to install (default: v0.1.2)
+#   DIDITHOLD_VERSION  the tag to install (default: v0.2.0)
 #   DIDITHOLD_SOURCE   install from this source instead (a git URL, a local folder or a wheel)
 
 set -eu
 
-version="${DIDITHOLD_VERSION:-v0.1.2}"
+version="${DIDITHOLD_VERSION:-v0.2.0}"
 source="${DIDITHOLD_SOURCE:-git+https://github.com/RuikunWang506/didithold@${version}}"
 
 say() { printf '%s\n' "$*"; }

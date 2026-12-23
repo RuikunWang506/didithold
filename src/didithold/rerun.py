@@ -9,6 +9,7 @@ Reruns execute the loop's own code. Run them in the same sandbox the loop ran in
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import re
@@ -96,21 +97,50 @@ def choose_seeds(count: int, avoid: set[int | None], rng: random.Random | None =
     return seeds
 
 
-def _last_number(pattern: str, output: str) -> float | None:
-    matches = re.findall(pattern, output, flags=re.MULTILINE)
-    if not matches:
-        return None
-    last = matches[-1] if isinstance(matches[-1], str) else matches[-1][0]
+# A whole number as programs print it: thousands separators, a decimal part, an exponent.
+_NUMBER = re.compile(r"[-+]?(?:\d{1,3}(?:,\d{3})+(?:\.\d*)?|\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+
+
+def name_pattern(name: str) -> str:
+    """The pattern for "the number printed after this name": ``name: 1.5``, ``name = 1.5``, ``"name": 1.5``."""
+    return rf"(?<![\w-]){re.escape(name)}(?![\w-])[\"']?\s*[:=]?\s*(\S+)"
+
+
+def read_score(pattern: str, output: str) -> tuple[float | None, str]:
+    """The last score that ``pattern`` finds in ``output``, and what went wrong if there is none.
+
+    The pattern says where the number is; the number itself is always read whole. A pattern such as
+    ``([0-9.]+)`` captures only ``5.0`` of ``5.0e-05``, and only ``1`` of ``1,234.5``; taking the
+    captured text at its word gave scores wrong by any factor, with no warning.
+    """
     try:
-        return float(last)
-    except ValueError:
-        return None
+        regex = re.compile(pattern, flags=re.MULTILINE)
+    except re.error as exc:
+        raise RerunError(f"the score pattern is not a valid regular expression: {exc}") from exc
+    if regex.groups < 1:
+        raise RerunError("the score pattern needs a group, in brackets, around the number")
+    matches = list(regex.finditer(output))
+    if not matches:
+        return None, "no score found in the output"
+    m = matches[-1]
+    start, end = m.span(1)
+    if start < 0:
+        return None, "no score found in the output"
+    # a sign just before the captured digits belongs to the number, unless it is a hyphen in a word
+    if start > 0 and output[start - 1] in "+-" and (start == 1 or not (output[start - 2].isalnum() or output[start - 2] == "_")):
+        start -= 1
+    number = _NUMBER.match(output, start) or _NUMBER.search(output, start, end)
+    if number is None:
+        return None, f"the score was {m.group(1)[:40]!r}, which is not a number"
+    value = float(number.group(0).replace(",", ""))
+    return (value, "") if math.isfinite(value) else (None, f"the score was {number.group(0)!r}, which is not a finite number")
 
 
 def _run_once(
     worktree: Path, spec: RunSpec, seed: int | None, pristine: str | None, final: bool = False
 ) -> tuple[float | None, float, int | None, str, float | None, list[float] | None]:
     env = dict(os.environ)
+    env.pop(spec.seed_env, None)  # a seed left in the user's shell must not reach the runs
     items_file = worktree.parent / f"{worktree.name}-items-{seed}.txt"
     if final:
         # the final command may write one score per final-set item to this file, in a fixed item order
@@ -138,14 +168,14 @@ def _run_once(
     output = proc.stdout + "\n" + proc.stderr
     if proc.returncode != 0:
         return None, seconds, proc.returncode, (proc.stderr.strip().splitlines() or ["non-zero exit"])[-1][:300], None, None
-    score = _last_number(spec.score_pattern, output)
+    score, problem = read_score(spec.score_pattern, output)
     if score is None:
-        return None, seconds, proc.returncode, "the score pattern matched nothing readable in the output", None, None
+        return None, seconds, proc.returncode, problem, None, None
     final_score = None
     if final:
-        final_score = _last_number(spec.final_pattern or "", output) if spec.final_pattern else None
+        final_score, problem = read_score(spec.final_pattern, output) if spec.final_pattern else (None, "no pattern")
         if final_score is None:
-            return score, seconds, proc.returncode, "the final-score pattern matched nothing readable in the output", None, None
+            return score, seconds, proc.returncode, f"final set: {problem}", None, None
     return score, seconds, proc.returncode, "", final_score, (_read_items(items_file) if final else None)
 
 
@@ -158,6 +188,77 @@ def _read_items(path: Path) -> list[float] | None:
     except ValueError:
         return None
     return [round(v, 8) for v in values] if len(values) >= 2 else None
+
+
+@dataclass
+class Trial:
+    """One run of the baseline exactly as the loop ran it: no new seed, and not part of any sample."""
+
+    score: float | None
+    seconds: float
+    error: str
+    output: str = ""
+
+
+def trial_run(repo: Path, spec: RunSpec, commit: str) -> Trial:
+    """Run ``commit`` once, unchanged, to see that the settings work before many runs are spent.
+
+    With the loop's own seed the score should come out close to the one in the log, so this checks the
+    command, the score reading and the machine at once.
+    """
+    env = dict(os.environ)
+    env.pop(spec.seed_env, None)
+    with tempfile.TemporaryDirectory(prefix="didithold-") as tmp:
+        tree = Path(tmp) / "trial"
+        gitio.worktree_add(repo, tree, commit)
+        start = time.monotonic()
+        try:
+            proc = subprocess.run(
+                shlex.split(spec.command), cwd=tree, env=env, capture_output=True, text=True, timeout=spec.timeout_seconds
+            )
+        except subprocess.TimeoutExpired:
+            return Trial(None, time.monotonic() - start, f"it was still running after {spec.timeout_seconds:g} s")
+        except (FileNotFoundError, PermissionError) as exc:
+            return Trial(None, 0.0, f"the command could not be started: {exc}")
+        finally:
+            gitio.worktree_remove(repo, tree)
+    seconds = time.monotonic() - start
+    output = proc.stdout + "\n" + proc.stderr
+    if proc.returncode != 0:
+        last = (proc.stderr.strip().splitlines() or ["no error message"])[-1][:300]
+        return Trial(None, seconds, f"the command failed (exit code {proc.returncode}): {last}", output)
+    score, problem = read_score(spec.score_pattern, output)
+    return Trial(score, seconds, problem, output)
+
+
+def compare_with_log(score: float, logged: float, gain: float) -> str:
+    """How a trial score sits against the logged one: "same", "close", "off" or "wrong".
+
+    "wrong" is a score that cannot be the same quantity: further away than the whole claimed gain, and
+    different by a factor of three or in sign. "off" is further away than the claimed gain only.
+    """
+    diff = abs(score - logged)
+    if diff <= 1e-6 * max(abs(score), abs(logged), 1e-300):
+        return "same"
+    if diff <= abs(gain):
+        return "close"
+    small, large = sorted((abs(score), abs(logged)))
+    return "wrong" if score * logged <= 0 or large >= 3.0 * small else "off"
+
+
+def check_seed_setting(repo: Path, spec: RunSpec, plan: list[tuple[str, str]]) -> str:
+    """What is wrong with the seed setting, found without running anything. Empty if nothing is."""
+    if spec.seed_how != "patch":
+        return ""
+    if not (spec.seed_file and spec.seed_pattern):
+        return "seed method 'patch' needs a file and a pattern"
+    for role, commit in plan:
+        shown = gitio.git(repo, "show", f"{commit}:{spec.seed_file}", check=False)
+        if shown.returncode != 0:
+            return f"the seed file {spec.seed_file} does not exist in the {role} ({commit[:7]})"
+        if not re.search(spec.seed_pattern, shown.stdout):
+            return f"the seed pattern matches nothing in {spec.seed_file} of the {role} ({commit[:7]})"
+    return ""
 
 
 def rerun(
@@ -178,6 +279,7 @@ def rerun(
     Interleaving (baseline, winner, baseline, ...) spreads any drift of the machine over both.
     The variants never share a seed, and no seed from an earlier batch is used again.
     Each record is appended to ``out`` as soon as it exists, so a crash leaves partial results.
+    If the first two runs of a variant both fail, the batch stops there: the rest would fail too.
     """
     if spec.seed_how not in {"env", "arg", "patch", "none"}:
         raise RerunError(f"unknown seed method {spec.seed_how!r}")
@@ -206,6 +308,10 @@ def rerun(
                 trees[role] = tree
                 pristine[role] = (tree / spec.seed_file).read_text() if spec.seed_how == "patch" else None  # type: ignore[operator]
             for k in range(runs):
+                if k == 2 and any(all(r.score is None for r in records if r.role == role) for role, _ in plan):
+                    break
+                if k == 2 and final and any(all(r.final_score is None for r in records if r.role == role) for role, _ in plan):
+                    break
                 for role, commit in plan:
                     seed = seeds[role][k]
                     score, seconds, code, error, final_score, items = _run_once(trees[role], spec, seed, pristine[role], final)

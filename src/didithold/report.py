@@ -5,9 +5,11 @@ The report never says a result is real or fake. Each check gets one of six verdi
 
 from __future__ import annotations
 
+import textwrap
 from typing import Sequence
 
 from . import __version__, stats
+from .final import counted_uses
 from .ledger import BASELINE, DISCARDED, KEPT, MEASURED, Ledger
 
 HOLDS, DOES_NOT_HOLD, COULD_NOT_TELL, NOT_CHECKED = "holds", "does not hold", "could not tell", "not checked"
@@ -83,7 +85,132 @@ def _steps_words(counts: dict, see_step: float) -> str:
     )
 
 
-def build_report(
+def build_report(ledger: Ledger, *, configured: bool = False, **inputs) -> dict:
+    """The full report (see :func:`_build`), with the plain-language summary that opens it.
+
+    ``configured``: the run settings are already on file, so the next command needs no setup first.
+    """
+    rep = _build(ledger, **inputs)
+    rep["summary"] = plain_summary(rep, configured=configured)
+    return rep
+
+
+def _tries(n: int) -> str:
+    return f"{n} scored {'try' if n == 1 else 'tries'}"
+
+
+def _share_words(share: float) -> str:
+    """A share of the claim as a person would say it."""
+    if share >= 0.995:
+        return "all"
+    return f"about {_pct(share)}"
+
+
+def plain_summary(rep: dict, *, configured: bool = False) -> dict:
+    """The three sentences that open the report: the answer, how sure it is, and what to do next.
+
+    ``next_command`` is a command to copy, or None when there is nothing useful to run.
+    """
+    c, c2, c4, c5 = rep["claim"], rep["check2_rules"], rep["check4_winner"], rep["check5_final"]
+    out: dict = {"warning": None, "next_command": None}
+    if c2["verdict"] == DOES_NOT_HOLD:
+        out["warning"] = (
+            "The files that define the test were changed during the run, so scores from before and after the change "
+            "may not mean the same thing. Sort this out before trusting anything below."
+        )
+    elif rep["check1_ledger"]["verdict"] == DOES_NOT_HOLD:
+        out["warning"] = "The log and the git history contradict each other. See the details below before trusting the rest."
+
+    if c["claimed_gain"] <= 0:
+        out.update(
+            answer="The log claims no gain, so there is nothing to check.",
+            sure=f"No kept try scored better than the baseline, over {_tries(c['tries'])}.",
+            next="Nothing to do.",
+        )
+        return out
+
+    if "replicated" not in c4:
+        tries = _tries(c["tries"])
+        noise = rep["check3_noise"].get("noise")
+        out["answer"] = "Not known yet. The winning version has not been run again."
+        if noise and c4.get("luck_p_value") is not None:
+            size = "no bigger than" if c4["luck_p_value"] >= rep["alpha"] else "bigger than"
+            out["sure"] = (
+                f"The loop kept the best of {tries}, so part of its gain may be luck. The claimed gain is {size} what "
+                f"luck alone would usually give, but only running the winner again can settle it."
+            )
+        else:
+            out["sure"] = (
+                f"The loop kept the best of {tries}, so part of its gain may be luck. The log alone cannot say how much."
+            )
+        if configured:
+            out.update(next="Run the baseline and the winner again:", next_command="didithold replicate")
+        else:
+            out.update(next="Set up how to run your code again (once), then run `didithold replicate`:", next_command="didithold init")
+        return out
+
+    r = c4["replicated"]
+    k = min(r["n_winner"], r["n_baseline"])
+    likely = f"The likely range is {_pct(c4['share_low'])} to {_pct(c4['share_high'])} of the claimed gain (95% interval, {k} runs of each version)."
+    verdict = c4["verdict"]
+    if verdict == NOT_VALID:
+        out.update(
+            answer="No valid answer. These reruns were looked at more often than planned.",
+            sure="Adding runs until the answer changes would find a gain sooner or later, even if there were none.",
+            next="Keep the runs you have as information only. For the next loop, plan the looks first, for example with `--looks 2`.",
+        )
+        return out
+    if verdict in (HOLDS, HOLDS_IN_PART):
+        share = _share_words(c4["share_held"])
+        out["answer"] = f"{share[0].upper()}{share[1:]} of the claimed gain came back when the same code was run again."
+        out["sure"] = likely + (
+            " The winner is less steady than the baseline, so look at its worst run."
+            if c4.get("rerun_notes")
+            else f" {k} runs can still miss a rare bad one."
+        )
+    elif verdict == DOES_NOT_HOLD:
+        out["answer"] = "None of the claimed gain came back. Run again, the winner scored worse than the baseline."
+        out["sure"] = likely
+    else:
+        out["answer"] = "These reruns could not tell whether any of the claimed gain comes back."
+        out["sure"] = (
+            f"The scores move too much from run to run. {k} runs of each version could only show a gain of about "
+            f"{_fmt(c4['smallest_confirmable_gain'])} or more; the claim is {_fmt(c['claimed_gain'])}. This is not "
+            f"evidence against the gain."
+        )
+        left = c4["planned_looks"] - c4["looks"]
+        needed = _runs_needed(r["sd_winner"], c["claimed_gain"], c4["look_alpha"], r["sd_baseline"])
+        if left > 0:
+            out.update(next=f"You planned {c4['planned_looks']} looks and have {left} left. Add more runs:", next_command="didithold replicate")
+        elif needed and needed > k:
+            out["next"] = (
+                f"A gain of this size needs about {needed} runs of each version. Set that number before you check "
+                f"the next winner (`--runs {needed}`). Adding runs for this one now would not be a valid test."
+            )
+        else:
+            out["next"] = "Adding runs for this winner now would not be a valid test. For the next one, plan more than one look first, with `--looks 2`."
+        return out
+
+    if "final_gain" in c5:
+        final_words = {
+            HOLDS: "The gain is also there on data the loop never saw.",
+            DOES_NOT_HOLD: "On data the loop never saw, the winner is worse than the baseline.",
+            COULD_NOT_TELL: "On data the loop never saw, the runs could not tell.",
+            NOT_VALID: "The final test is not valid: its one-time rule was broken.",
+        }[c5["verdict"]]
+        out["answer"] += " " + final_words
+        out["next"] = "Nothing more to run. The details and limits are below."
+    elif verdict == DOES_NOT_HOLD:
+        out["next"] = "Keep the baseline, or start the search again from it."
+    else:
+        out["next"] = (
+            "If you kept back data the loop never saw, test the winner on it once. Start by naming that data:"
+        )
+        out["next_command"] = 'didithold seal --what "describe the held-back data"'
+    return out
+
+
+def _build(
     ledger: Ledger,
     *,
     alpha: float = 0.05,
@@ -378,7 +505,7 @@ def build_report(
 def _final_check(final: dict, c4: dict, gain: float, direction: str, alpha: float, limits: list[str]) -> dict:
     """Check 5 from the final-set scores of the same reruns that check 4 used."""
     seal = final["seal"]
-    uses = len(seal.get("uses", []))
+    uses = len(counted_uses(seal))
     out: dict = {
         "seal": {k: seal.get(k) for k in ("description", "sealed_at", "sealed_after_run", "data_file", "sha256")},
         "uses": uses,
@@ -516,16 +643,16 @@ def _final_check(final: dict, c4: dict, gain: float, direction: str, alpha: floa
     return out
 
 
-def _runs_needed(noise: float, gain: float, alpha: float) -> int | None:
+def _runs_needed(noise: float, gain: float, alpha: float, other: float | None = None) -> int | None:
     """Reruns of each variant needed to confirm a gain of the claimed size four times in five."""
     if gain <= 0 or noise <= 0:
         return None
     lo, hi = 3, 5000  # the command line takes no fewer than 3 reruns
-    if stats.smallest_confirmable_gain(noise, hi, alpha=alpha) > gain:
+    if stats.smallest_confirmable_gain(noise, hi, alpha=alpha, noise_other=other) > gain:
         return None
     while lo < hi:  # the confirmable gain shrinks as reruns grow
         mid = (lo + hi) // 2
-        if stats.smallest_confirmable_gain(noise, mid, alpha=alpha) <= gain:
+        if stats.smallest_confirmable_gain(noise, mid, alpha=alpha, noise_other=other) <= gain:
             hi = mid
         else:
             lo = mid + 1
@@ -536,9 +663,16 @@ def render_markdown(rep: dict) -> str:
     c = rep["claim"]
     led = rep["check1_ledger"]
     lines = [f"# didithold report{': ' + rep['title'] if rep['title'] else ''}", ""]
+    s = rep["summary"]
+    if s["warning"]:
+        lines += [f"> **Warning:** {s['warning']}", ""]
+    lines += [f"**Answer:** {s['answer']}", "", f"**How sure:** {s['sure']}", "", f"**Next:** {s['next']}", ""]
+    if s["next_command"]:
+        lines += ["```bash", s["next_command"], "```", ""]
+    lines += ["## Details", ""]
     lines.append(
         f"**Claimed:** {c['metric']} {_fmt(c['baseline_score'])} -> {_fmt(c['winner_score'])}, a gain of "
-        f"{_fmt(c['claimed_gain'])}, after at least {c['tries']} scored tries."
+        f"{_fmt(c['claimed_gain'])}, after at least {_tries(c['tries'])}."
     )
     lines.append(f"**Found:** {rep['headline']}")
     lines.append("")
@@ -643,6 +777,41 @@ def render_markdown(rep: dict) -> str:
     lines += [f"- {x}" for x in rep["limits"]]
     lines.append("")
     return "\n".join(lines)
+
+
+def render_terminal(rep: dict, report_path: str) -> str:
+    """The short version for the terminal: the summary, one line per check, and where the rest is."""
+    s, c = rep["summary"], rep["claim"]
+    lines = [""]
+    if s["warning"]:
+        lines += _wrap("Warning", s["warning"]) + [""]
+    lines += _wrap("Answer", s["answer"]) + _wrap("How sure", s["sure"]) + _wrap("Next", s["next"])
+    if s["next_command"]:
+        lines += ["", f"               {s['next_command']}"]
+    lines += [
+        "",
+        f"  Claimed      {c['metric']} {_fmt(c['baseline_score'])} -> {_fmt(c['winner_score'])}, after at least {_tries(c['tries'])}",
+    ]
+    if "reruns" in rep["check4_winner"]:
+        b, w = rep["check4_winner"]["reruns"]["baseline"], rep["check4_winner"]["reruns"]["winner"]
+        lines.append(f"  Run again    {c['metric']} {_fmt(b['average'])} -> {_fmt(w['average'])} on average; the winner's worst run {_fmt(w['worst'])}")
+    lines.append("")
+    for name, key in (
+        ("1. Every try counted", "check1_ledger"),
+        ("2. Test left alone during the run", "check2_rules"),
+        ("3. Loop could tell its steps from noise", "check3_noise"),
+        ("4. Winner held when run again", "check4_winner"),
+        ("5. Held on unseen data", "check5_final"),
+    ):
+        lines.append(f"  {name:42s}{rep[key]['verdict']}")
+    lines += ["", f"  Full report: {report_path}", ""]
+    return "\n".join(lines)
+
+
+def _wrap(label: str, text: str) -> list[str]:
+    return textwrap.wrap(
+        text.replace("`", ""), width=88, initial_indent=f"  {label:13s}", subsequent_indent=" " * 15, break_on_hyphens=False
+    )
 
 
 BADGE_COLOUR = "blue"  # one neutral colour for every state: the words carry the result, not the colour

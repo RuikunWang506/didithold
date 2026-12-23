@@ -64,6 +64,17 @@ def record_use(out: Path, seal: dict, *, batch: str, baseline: str, winner: str,
     return seal
 
 
+def mark_unscored(out: Path, seal: dict) -> None:
+    """The last use produced no final-set score at all (the command failed), so nothing was looked at."""
+    seal["uses"][-1]["scored"] = False
+    (out / SEAL_NAME).write_text(json.dumps(seal, indent=2) + "\n")
+
+
+def counted_uses(seal: dict) -> list[dict]:
+    """Uses that count as a look. One that was interrupted counts; one known to have shown no score does not."""
+    return [u for u in seal.get("uses", []) if u.get("scored", True)]
+
+
 def data_changed(seal: dict) -> bool | None:
     """Has the sealed file changed since the seal? None if no file was sealed or it is gone."""
     if not seal.get("data_file") or not seal.get("sha256"):

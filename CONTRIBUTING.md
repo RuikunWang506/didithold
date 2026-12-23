@@ -43,7 +43,7 @@ uv sync
 ```
 
 ```bash
-uv run pytest
+uv run pytest -n auto --dist worksteal
 ```
 
 ```bash

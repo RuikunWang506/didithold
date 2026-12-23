@@ -125,7 +125,7 @@ is a team cycle, not one scored run), codex-autoresearch (`events.jsonl`).
 
 | Command | What it does | Runs the loop's code? |
 |---|---|---|
-| `didithold init` | detects the adapter, writes `didithold.toml`, records hashes of the frozen files | no |
+| `didithold init` | works out how to read the log and run the code again, asks what it cannot detect, writes `didithold.toml` | only if the user agrees to a test run |
 | `didithold ledger` | builds and prints the try ledger | no |
 | `didithold audit` | checks 1 and 2 and the no-compute part of check 4; writes the report | no |
 | `didithold noise` | reruns the baseline K times; check 3 | yes |
@@ -153,11 +153,15 @@ is a team cycle, not one scored run), codex-autoresearch (`events.jsonl`).
 | `--seeds-from N` | noise, replicate, final | draw the rerun seeds from this number, to make an audit repeatable | drawn at random |
 | `--looks L` | replicate | how many times you plan to run replicate and look; recorded at the first run and not changed afterwards | 1 |
 | `--segment N` | all | which part of a log with several baseline rows to report on | the one with the most scored tries |
-| `--dry-run` | noise, replicate, final | print the number of runs and the expected time, run nothing | off |
-| `--yes` | noise, replicate, final | skip the confirmation prompt | off |
+| `--command`, `--score-name` | noise, replicate, final, init | how to run one version, and the word printed before its score | `didithold.toml`; the metric's name |
+| `--score-pattern` | noise, replicate, final | a regular expression in place of `--score-name` | none |
+| `--no-trial` | noise, replicate, final | skip the trial run | off |
+| `--dry-run` | noise, replicate, final | print the plan, run nothing | off |
+| `--yes` | noise, replicate, final, init | ask nothing | off |
 | `--again` | final | use the final set a second time; the use is recorded and shown in the report | off |
 | `--out DIR` | all | where reports and saved results go | `.didithold/` |
-| `--format md\|json` | report | output format | both |
+| `--full` | audit, report, noise, replicate, final | print the whole report, not the short version | off |
+| `--help-all` | all | show the options that `--help` leaves out | off |
 | `--strict` | audit, report | exit 1 on "could not tell" as well | off |
 
 ### 2.3 The protocol file
@@ -177,7 +181,7 @@ direction = "lower"
 
 [run]
 command = "uv run train.py"
-score_pattern = '^val_bpb:\s*([0-9.]+)'      # read from the command's output
+score_name = "val_bpb"                         # the word printed just before the score
 timeout_seconds = 900
 
 [run.seed]
@@ -204,6 +208,16 @@ Four ways to change the seed: `env` (an environment variable the code reads), `a
 `patch` (replace a number in a file, in the temporary worktree only), `none` (rerun unchanged; the noise then comes
 only from whatever the code does not fix, such as timing). The report states which was used.
 
+**Reading the score (changed in 0.2.0).** `score_name` or `score_pattern` says where the number is; the number itself
+is always read whole, with its sign, thousands separators and exponent. Before 0.2.0 only the text inside the
+pattern's group was used, so the pattern the README recommended read `5.0e-05` as 5.0 with no warning.
+
+**The trial run (0.2.0).** Before any rerun the baseline is run once exactly as the loop ran it, seed included. It is
+not part of any sample. The batch does not start if the trial fails, or if its score is further from the logged
+baseline than the whole claimed gain and also differs by a factor of three or in sign. Otherwise the score and the
+expected time are shown, and the user is asked. A batch stops after two failures of the same version. A batch in
+which a whole version gave no score is not a look, and does not use up the final set unless a final score was read.
+
 ### 2.4 Exit codes
 
 | Code | Meaning |
@@ -211,8 +225,8 @@ only from whatever the code does not fix, such as timing). The report states whi
 | 0 | finished; no check came out "does not hold" or "not valid" |
 | 1 | finished; at least one check "does not hold" or is "not valid" (with `--strict`, also "could not tell") |
 | 2 | could not start: bad options, no log found, not a git repository |
-| 3 | refused: the final set was already used, or the working tree would be changed |
-| 4 | a rerun crashed or timed out; partial results are saved |
+| 3 | refused: the final set was already used, or the user said no |
+| 4 | the trial run or a rerun failed; finished runs are saved |
 
 ### 2.5 Files written
 
@@ -221,7 +235,10 @@ commit), `final.json` (the seal and every use of the final set), `report.md`, `r
 
 ## 3. The report card
 
-Plain words first, then the numbers, then the limits. One row per check, each with one of six verdicts:
+It opens with three sentences: the answer, how sure it is, and what to do next, with the command to copy (0.2.0).
+The terminal shows these and one line per check; `--full` and `report.md` have everything. The advice never suggests
+adding runs beyond the planned looks. Then the numbers, then the limits. One row per check, each with one of six
+verdicts:
 
 | Verdict | Meaning |
 |---|---|

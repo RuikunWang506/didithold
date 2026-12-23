@@ -15,7 +15,7 @@ from functools import lru_cache
 from typing import Sequence
 
 import numpy as np
-from scipy import integrate, stats
+from scipy import integrate, optimize, stats
 
 # Grid for the inner integral over one standard normal variable (trapezoid rule, step 0.03).
 _Z = np.linspace(-9.0, 9.0, 601)
@@ -54,6 +54,7 @@ def orient(score: float, direction: str) -> float:
 # --------------------------------------------------------------------------------------
 
 
+@lru_cache(maxsize=1024)
 def expected_max_normal(n: int) -> float:
     """Expected largest of ``n`` independent standard normal draws.
 
@@ -204,13 +205,7 @@ def luck_critical_ratio(n_tries: int, dof: int | None = None, alpha: float = 0.0
         hi *= 2.0
         if hi > 1e9:
             raise ValueError("no finite critical ratio")
-    for _ in range(70):
-        mid = 0.5 * (lo + hi)
-        if luck_p_value(mid, 1.0, n_tries, dof=dof) > alpha:
-            lo = mid
-        else:
-            hi = mid
-    return 0.5 * (lo + hi)
+    return float(optimize.brentq(lambda x: luck_p_value(x, 1.0, n_tries, dof=dof) - alpha, lo, hi, xtol=1e-12, rtol=1e-12))
 
 
 def luck_lower_bound(gain: float, noise: float, n_tries: int, dof: int | None = None, alpha: float = 0.05) -> float:

@@ -89,7 +89,8 @@ def test_replicate_finds_a_planted_gain(planted, capsys):
     assert rep["check3_noise"]["noise"]["n_runs"] == 10
     assert rep["check1_ledger"]["verdict"] == "holds"
     out = capsys.readouterr().out
-    assert "came back" in out and "At least" in out
+    assert "of the claimed gain came back when the same code was run again" in out and "Full report:" in out
+    assert "At least" in (repo / ".didithold" / "report.md").read_text()
 
 
 def test_null_loop_gain_does_not_come_back(tmp_path):
@@ -129,12 +130,27 @@ def test_seed_method_that_changes_nothing_is_reported(planted):
     assert "changes nothing" in rep["check3_noise"]["words"]
 
 
-def test_crashing_run_is_exit_code_4(planted):
+def test_a_broken_command_stops_after_the_trial_run(planted, capsys):
+    """A mistyped command used to fail twenty times before anything was said."""
     repo = planted.repo
-    code = cli.main(["noise", "--repo", str(repo), "--command", f"{PY} -c 'raise SystemExit(3)'", "--score-pattern", r"x(\d+)", "--yes"])
-    assert code == 4
+    code = cli.main(["replicate", "--repo", str(repo), "--command", f"{PY} trian.py", "--yes"])
+    err = capsys.readouterr().err
+    assert code == 4 and "the trial run failed, so no more runs were made" in err and "trian.py" in err
+    assert not (repo / ".didithold" / "runs.jsonl").exists()
+
+
+def test_a_batch_that_only_fails_stops_early_and_is_not_a_look(planted, capsys):
+    """Without the trial: two failures of each version end the batch, and the corrected run is still look 1."""
+    repo = planted.repo
+    args = ["replicate", "--repo", str(repo), *RUN, "--runs", "5"]
+    broken = [f"{PY} -c 'raise SystemExit(3)'" if a == f"{PY} train.py" else a for a in args]
+    assert cli.main([*broken, "--no-trial"]) == 4
+    assert "does not count as a look" in capsys.readouterr().err
     runs = load_runs(repo / ".didithold" / "runs.jsonl")
-    assert len(runs) == 10 and all(r.score is None and r.returncode == 3 for r in runs)
+    assert len(runs) == 4 and all(r.score is None and r.returncode == 3 for r in runs)
+    assert cli.main([*args, "--looks", "2"]) == 0  # and the plan for looking can still be made
+    c4 = json.loads((repo / ".didithold" / "report.json").read_text())["check4_winner"]
+    assert c4["looks"] == 1 and c4["planned_looks"] == 2 and c4["replicated"]["n_winner"] == 5
 
 
 def test_timeout_and_missing_score(planted):
@@ -144,7 +160,7 @@ def test_timeout_and_missing_score(planted):
     assert recs[0].score is None and "timed out" in recs[0].error
     spec = RunSpec(command=f"{PY} -c 'print(1)'", score_pattern=r"score: (\d+)", seed_how="none")
     recs = rerun(planted.repo, spec, [("baseline", base)], 1, batch="t")
-    assert recs[0].score is None and "matched nothing" in recs[0].error
+    assert recs[0].score is None and "no score found" in recs[0].error
 
 
 def test_refuses_without_yes_and_dry_run_runs_nothing(planted, monkeypatch):
@@ -183,7 +199,7 @@ def test_audit_with_a_stated_noise_value(tmp_path):
 
 
 def test_report_shows_every_rerun_the_median_and_the_worst(planted, capsys):
-    assert cli.main(["replicate", "--repo", str(planted.repo), *RUN, "--runs", "4"]) == 0
+    assert cli.main(["replicate", "--repo", str(planted.repo), *RUN, "--runs", "4", "--full"]) == 0
     rep = json.loads((planted.repo / ".didithold" / "report.json").read_text())
     c4 = rep["check4_winner"]
     for name in ("baseline", "winner"):

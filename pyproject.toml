@@ -1,6 +1,6 @@
 [project]
 name = "didithold"
-version = "0.1.2"
+version = "0.2.0"
 description = "A referee for autoresearch-style agent loops: how much of the claimed gain comes back when you look again?"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -30,7 +30,7 @@ Issues = "https://github.com/RuikunWang506/didithold/issues"
 didithold = "didithold.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "pytest-xdist>=3"]
 demo = ["scikit-learn>=1.4"]
 
 [build-system]

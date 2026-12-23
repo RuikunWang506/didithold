@@ -43,6 +43,7 @@ working title, `agent-referee`. Last updated 1 Dec 2026.
    fall back to one number per run.
 3. Per-item scores for items that are not independent (many items cut from one document): needs a clustered version.
 4. A sequential test for the reruns that is valid at every stopping time, in place of counting planned looks.
+5. A run on a loop driven by a language model. This is the largest gap: the tool has never met one.
 
 Phase 5 is drafted (`README.md`, `action.yml`, `docs/github_action.md`, `CONTRIBUTING.md`, `.github/`,
 `docs/launch/LAUNCH_NOTE.md`); see "Waiting on the owner".
@@ -137,6 +138,9 @@ around it wrong. Its numbers come from `docs/checks/review_probes.py`.
 | D21 | The luck benchmark uses the larger of the baseline's noise and the winner's good-side spread, and names its two assumptions. | Review finding 2: unequal noise raised its error from 5% to 15-40%. |
 | D22 | No "cautious lower figure". Without reruns of the winner the report gives a real 95% lower bound, not clamped at zero; with reruns, only the rerun's bound. | Review finding 3: the old figure was above the truth in a quarter to a half of loops. |
 | D23 | Each variant gets its own rerun seeds, drawn at random and saved; `--seeds-from` makes an audit repeatable. | Review finding 7: shared seeds make the comparison's stated error rate untrue; fixed seeds are knowable in advance. |
+| D25 | One trial run of the baseline, as the loop ran it, comes before any batch and is not part of the sample. It stops on a failure or an impossible score. | 0.2.0. A mistyped command cost 20 failed runs, and a score misread by a factor of 100,000 went unnoticed. |
+| D26 | A batch in which a whole version gave no score is not a look. | 0.2.0. Otherwise a typo made the corrected run `not valid`. Nothing was compared, so nothing was seen. |
+| D27 | The report opens with answer, certainty and next step; the terminal shows the short version. Rare options are behind `--help-all`. | 0.2.0, from trying the published version as a new user. |
 | D24 | Changes are staged file by file, never with `git add -A`. | On 1 Dec that command swept the two review files into commit `6c0da31` unnoticed. |
 | D18 | Per-item scores change only the uncertainty of the final gain, never the gain itself. | The three-way split must still add up, and the reported score need not be a plain average of item scores. If the two disagree by more than 1% the items are not used and the report says so. |
 | D16 | A log with several baseline rows is split into segments, and a report covers one segment (the largest by default). | Real logs of the skill re-measure their starting point when conditions change; a gain taken across that point compares scores on different scales. |

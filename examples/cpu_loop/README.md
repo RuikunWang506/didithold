@@ -45,7 +45,7 @@ uv run --group demo python examples/cpu_loop/hillclimb.py /tmp/cpu_loop
 ```
 
 ```bash
-uv run --group demo didithold replicate --repo /tmp/cpu_loop --metric val_loss --direction lower --command "python train.py" --score-pattern '^val_loss:\s*([0-9.]+)' --seed-how patch --seed-file train.py --seed-pattern 'SEED = (\d+)' --runs 5 --yes
+uv run --group demo didithold replicate --repo /tmp/cpu_loop --metric val_loss --direction lower --command "python train.py" --seed-how patch --seed-file train.py --seed-pattern 'SEED = (\d+)' --runs 5 --yes
 ```
 
 The data is loaded from scikit-learn at run time and is not copied into this repository.
